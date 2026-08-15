@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Діагностика внутрішнього стану</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #0C0818;
+  --card: #160E28;
+  --card2: #1E1535;
+  --purple: #7B5EA7;
+  --lavender: #B89AE0;
+  --lilac: #D4B8F0;
+  --muted: #7A6A9A;
+  --text: #EDE8F8;
+  --subtext: #A090C0;
+  --rose: #C47AB8;
+  --sage: #7AB89A;
+  --gold: #C8A870;
+  --border: rgba(123,94,167,0.25);
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(80,30,140,0.35) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 80%, rgba(120,30,100,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(40,20,80,0.4) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:0.6;
+}
+
+.wrap {
+  max-width:480px;
+  margin:0 auto;
+  padding:0 20px 80px;
+  position:relative;
+  z-index:1;
+}
+
+/* ── INTRO ── */
+#screen-intro { padding-top:56px; text-align:center; }
+
+@keyframes fadeDown {
+  from { opacity:0; transform:translateY(-10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(22px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes glow {
+  0%,100% { text-shadow: 0 0 40px rgba(184,154,224,0.3); }
+  50%      { text-shadow: 0 0 70px rgba(184,154,224,0.6), 0 0 120px rgba(123,94,167,0.3); }
+}
+
+.intro-badge {
+  display:inline-block;
+  background:rgba(123,94,167,0.18);
+  border:1px solid rgba(184,154,224,0.35);
+  color:var(--lavender);
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  padding:6px 20px;
+  border-radius:40px;
+  margin-bottom:32px;
+  animation: fadeDown 0.8s ease both;
+}
+
+.headline-wrap { margin-bottom:24px; animation: fadeDown 0.9s ease 0.1s both; }
+
+.headline-top {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(14px,3.5vw,17px);
+  font-weight:300;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+.headline-main {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(40px,10vw,58px);
+  font-weight:300;
+  line-height:1.05;
+  color:var(--lilac);
+  animation: glow 4s ease-in-out infinite;
+  margin-bottom:4px;
+}
+
+.headline-main em { font-style:italic; color:var(--rose); }
+
+.headline-sub {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(18px,4.5vw,24px);
+  font-weight:300;
+  font-style:italic;
+  color:var(--subtext);
+  line-height:1.3;
+}
+
+.intro-desc {
+  font-size:13.5px;
+  color:var(--subtext);
+  line-height:1.75;
+  max-width:360px;
+  margin:0 auto 36px;
+  animation: fadeUp 0.9s ease 0.25s both;
+}
+
+.intro-meta {
+  display:flex;
+  justify-content:center;
+  margin-bottom:40px;
+  animation: fadeUp 0.9s ease 0.35s both;
+}
+
+.meta-item {
+  text-align:center;
+  padding:0 24px;
+  border-right:1px solid var(--border);
+}
+.meta-item:last-child { border-right:none; }
+
+.meta-num {
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;
+  color:var(--lavender);
+  display:block;
+  line-height:1;
+}
+
+.meta-label {
+  font-size:10px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.btn-start {
+  background:linear-gradient(135deg, var(--purple), #A070D0);
+  color:var(--text);
+  border:none;
+  padding:18px 56px;
+  border-radius:50px;
+  font-family:'Jost',sans-serif;
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  display:inline-block;
+  box-shadow:0 8px 32px rgba(123,94,167,0.35);
+  animation: fadeUp 0.9s ease 0.45s both;
+}
+
+.btn-start:hover {
+  transform:translateY(-3px);
+  box-shadow:0 14px 40px rgba(123,94,167,0.5);
+}
+
+.intro-note {
+  margin-top:18px;
+  font-size:11px;
+  color:var(--muted);
+  animation: fadeUp 0.9s ease 0.55s both;
+}
+
+/* ── QUIZ ── */
+#screen-quiz { display:none; padding-top:40px; }
+
+.progress-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.progress-count { font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--lavender); }
+.progress-pct { font-size:13px; font-weight:600; color:var(--lavender); }
+
+.progress-track {
+  height:2px;
+  background:var(--card2);
+  border-radius:2px;
+  margin-bottom:40px;
+  overflow:hidden;
+}
+
+.progress-bar {
+  height:100%;
+  background:linear-gradient(90deg, var(--purple), var(--rose));
+  border-radius:2px;
+  transition:width 0.5s ease;
+}
+
+.q-card { display:none; animation:fadeUp 0.4s ease; }
+.q-card.active { display:block; }
+
+.q-num { font-size:12px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--lavender); margin-bottom:14px; }
+
+.q-text {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,5.5vw,29px);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--lilac);
+  margin-bottom:28px;
+}
+
+.options { display:flex; flex-direction:column; gap:10px; }
+
+.opt {
+  background:rgba(22,14,40,0.8);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 20px;
+  cursor:pointer;
+  transition:all 0.22s ease;
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  font-size:17px;
+  line-height:1.55;
+  color:var(--subtext);
+  backdrop-filter:blur(8px);
+}
+
+.opt:hover { border-color:rgba(184,154,224,0.5); background:rgba(123,94,167,0.12); color:var(--text); transform:translateX(5px); }
+.opt.sel { border-color:var(--lavender); background:rgba(123,94,167,0.18); color:var(--text); }
+
+.opt-circle {
+  width:26px; height:26px;
+  border-radius:50%;
+  border:1px solid rgba(123,94,167,0.4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px;
+  color:var(--muted);
+  flex-shrink:0;
+  margin-top:1px;
+  transition:all 0.22s;
+}
+
+.opt.sel .opt-circle { background:var(--purple); color:white; border-color:var(--purple); }
+
+.q-nav { display:flex; justify-content:space-between; align-items:center; margin-top:28px; }
+
+.btn-back {
+  background:none; border:none;
+  font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--muted); cursor:pointer; opacity:0.6; transition:opacity 0.2s;
+  font-family:'Jost',sans-serif;
+}
+.btn-back:hover { opacity:1; }
+.btn-back:disabled { opacity:0.2; cursor:default; }
+
+.btn-next {
+  background:linear-gradient(135deg, var(--purple), #A070D0);
+  color:var(--text); border:none;
+  padding:14px 34px; border-radius:40px;
+  font-family:'Jost',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer; transition:all 0.25s; opacity:0.25; pointer-events:none;
+}
+
+.btn-next.on { opacity:1; pointer-events:all; box-shadow:0 6px 20px rgba(123,94,167,0.35); }
+.btn-next.on:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(123,94,167,0.5); }
+
+/* ── RESULTS ── */
+#screen-results { display:none; padding-top:16px; animation:fadeUp 0.6s ease; }
+
+.res-header { text-align:center; margin-bottom:10px; }
+
+.res-badge {
+  display:none;
+}
+
+.res-header h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;
+  font-weight:600; line-height:1.2; color:var(--lilac); margin-bottom:4px;
+}
+
+.res-header p { font-size:14px; font-weight:500; color:var(--lavender); line-height:1.5; max-width:360px; margin:0 auto; }
+
+/* General conclusion */
+.general-conclusion {
+  background:linear-gradient(135deg, rgba(123,94,167,0.15), rgba(196,122,184,0.1));
+  border:1px solid rgba(184,154,224,0.3);
+  border-radius:18px;
+  padding:22px 22px 20px;
+  margin-bottom:20px;
+  position:relative;
+  overflow:hidden;
+}
+
+.general-conclusion::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:2px;
+  background:linear-gradient(90deg, var(--purple), var(--rose), var(--lavender));
+}
+
+.conclusion-tag {
+  font-size:10px; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--lavender); margin-bottom:10px;
+}
+
+.conclusion-text {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(17px,4vw,20px);
+  font-weight:400; line-height:1.55;
+  color:var(--lilac);
+  font-style:italic;
+}
+
+.states-list { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+
+.state-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 16px 10px;
+  position:relative; overflow:hidden;
+  opacity:0; transform:translateY(16px);
+  transition:all 0.5s ease;
+}
+
+.state-card.visible { opacity:1; transform:translateY(0); }
+
+.state-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; border-radius:3px 0 0 3px;
+}
+
+.state-card.high { border-color:rgba(196,122,184,0.4); }
+.state-card.high::before { background:var(--rose); }
+.state-card.mid { border-color:rgba(184,154,224,0.35); }
+.state-card.mid::before { background:var(--lavender); }
+.state-card.low { border-color:rgba(122,184,154,0.3); }
+.state-card.low::before { background:var(--sage); }
+
+.state-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.state-name { font-size:13px; letter-spacing:2px; text-transform:uppercase; font-weight:700; }
+.state-card.high .state-name { color:var(--rose); }
+.state-card.mid .state-name { color:var(--lavender); }
+.state-card.low .state-name { color:var(--sage); }
+.state-intensity { font-size:12px; color:var(--lavender); letter-spacing:1px; font-weight:500; }
+
+.state-bar-bg { height:2px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; margin-bottom:12px; }
+.state-bar-fill { height:100%; border-radius:3px; width:0%; transition:width 1.2s ease; }
+.state-card.high .state-bar-fill { background:linear-gradient(90deg,var(--rose),#E090D0); }
+.state-card.mid .state-bar-fill { background:linear-gradient(90deg,var(--purple),var(--lavender)); }
+.state-card.low .state-bar-fill { background:linear-gradient(90deg,var(--sage),#A0D8B8); }
+
+.state-desc { font-size:15px; font-weight:500; line-height:1.7; color:#C0B0E0; }
+
+/* Lead to CTA */
+.result-lead {
+  margin-bottom:24px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.result-lead-main {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(18px,4.5vw,22px);
+  font-style:italic;
+  color:var(--lilac);
+  line-height:1.5;
+}
+
+.result-lead-sub {
+  font-size:13.5px;
+  color:var(--subtext);
+  line-height:1.75;
+}
+
+/* CTA */
+.cta-block {
+  background:linear-gradient(145deg, #1A0E30, #120A22);
+  border:1px solid rgba(123,94,167,0.35);
+  border-radius:24px;
+  padding:32px 26px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(184,154,224,0.1);
+}
+
+.cta-tag { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--lavender); margin-bottom:16px; }
+
+.cta-block h3 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,5.5vw,30px);
+  font-weight:300; color:var(--lilac); line-height:1.25; margin-bottom:12px;
+}
+
+.cta-block p {
+  font-size:13px; color:var(--subtext); line-height:1.75;
+  margin-bottom:16px; max-width:340px; margin-left:auto; margin-right:auto;
+}
+
+.cta-warning {
+  background:rgba(184,154,224,0.08);
+  border:1px solid rgba(184,154,224,0.2);
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:13px; color:var(--lavender); line-height:1.6;
+  margin-bottom:24px;
+}
+
+.cta-instruction { font-size:12px; letter-spacing:1px; color:var(--subtext); margin-bottom:10px; }
+
+.cta-keyword {
+  display:inline-block;
+  background:rgba(123,94,167,0.2);
+  border:1px solid var(--purple);
+  color:var(--lavender);
+  padding:7px 22px; border-radius:40px;
+  font-size:13px; letter-spacing:3px; text-transform:uppercase;
+  margin-bottom:24px; font-weight:500;
+}
+
+.cta-author {
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;
+  font-style:italic;
+  color:var(--lavender);
+  letter-spacing:1px;
+  margin-bottom:20px;
+  opacity:0.8;
+}
+
+.cta-buttons { display:flex; gap:12px; justify-content:center; }
+
+.cta-tg-btn, .cta-ig-btn {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  text-decoration:none; padding:12px 16px; border-radius:50px;
+  font-size:12px; letter-spacing:1.5px; text-transform:uppercase; font-weight:500;
+  transition:all 0.25s; flex:1;
+}
+
+.cta-tg-btn {
+  background:linear-gradient(135deg, var(--purple), #A070D0);
+  color:white; box-shadow:0 8px 28px rgba(123,94,167,0.4);
+}
+.cta-tg-btn:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(123,94,167,0.6); }
+
+.cta-ig-btn {
+  background:linear-gradient(135deg, #833AB4, #C13584, #E1306C);
+  color:white; box-shadow:0 8px 28px rgba(193,53,132,0.3);
+}
+.cta-ig-btn:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(193,53,132,0.5); }
+
+.btn-icon { width:18px; height:18px; fill:white; flex-shrink:0; }
+
+.copy-block {
+  margin-bottom:22px;
+  text-align:center;
+}
+
+.copy-instruction {
+  font-size:13px;
+  color:var(--subtext);
+  line-height:1.7;
+  margin-bottom:12px;
+}
+
+.btn-copy {
+  background:rgba(123,94,167,0.15);
+  border:1px solid rgba(196,122,184,0.5);
+  color:var(--rose);
+  padding:11px 28px;
+  border-radius:40px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.25s;
+  width:100%;
+  letter-spacing:0.5px;
+}
+
+.btn-copy:hover {
+  background:rgba(123,94,167,0.25);
+  border-color:var(--lavender);
+}
+
+.copy-success {
+  display:none;
+  font-size:12px;
+  color:var(--sage);
+  margin-top:10px;
+  letter-spacing:0.5px;
+}
+
+.motivate-block { text-align:center; margin:12px 0 4px; }
+.motivate-text { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:600; color:var(--lilac); line-height:1.85; margin-bottom:8px; padding:0 4px; }
+.motivate-text span { display:block; }
+.intro-arrow-row { display:flex; align-items:center; justify-content:center; gap:12px; }
+.arrow-right { display:inline-block; animation:bounceRight 1.2s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(184,154,224,0.6)); flex-shrink:0; }
+@keyframes bounceRight { 0%,100% { transform:translateX(0); opacity:0.7; } 50% { transform:translateX(8px); opacity:1; } }
+.arrow-down { font-size:32px; color:var(--lavender); animation:bounceDown 1.2s ease-in-out infinite; display:inline-block; filter:drop-shadow(0 0 8px rgba(184,154,224,0.6)); }
+@keyframes bounceDown { 0%,100% { transform:translateY(0); opacity:0.7; } 50% { transform:translateY(10px); opacity:1; } }
+.copy-under-result { text-align:center; margin:8px 0 12px; }
+.send-block { background:linear-gradient(145deg, #1A0E30, #120A22); border:1px solid var(--border); border-radius:16px; padding:14px 16px; text-align:center; }
+.send-instruction { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:600; color:var(--lilac); margin-bottom:10px; letter-spacing:0.5px; }
+.divider { text-align:center; color:var(--purple); opacity:0.4; letter-spacing:10px; font-size:12px; margin:24px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro">
+  <div class="intro-badge">Діагностика внутрішнього стану</div>
+  <div class="headline-wrap">
+    <div class="headline-main" style="font-size:clamp(32px,8vw,48px); line-height:1.2"><em>Дізнайся,</em><br>що з тобою зараз<br><span style="font-size:0.7em; color:var(--muted)">–</span> <em>і як це виправити</em></div>
+  </div>
+  <p class="intro-desc">Усього 14 питань, які точно визначать ваш реальний стан. Ви зрозумієте, де втрачаєте сили і як повернути контроль над своїм життям.</p>
+  <div class="intro-meta">
+    <div class="meta-item"><span class="meta-num">14</span><div class="meta-label">Питань</div></div>
+    <div class="meta-item"><span class="meta-num">2′</span><div class="meta-label">Хвилини</div></div>
+    <div class="meta-item"><span class="meta-num">8</span><div class="meta-label">Зон</div></div>
+  </div>
+  <div class="intro-arrow-row"><div class="arrow-right"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 20 L30 20 M30 20 L18 10 M30 20 L18 30" stroke="#B89AE0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button class="btn-start" onclick="startQuiz()">Почати →</button></div>
+  <div class="intro-note">Відповідайте чесно — результат буде точнішим</div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" style="display:none">
+  <div class="progress-top">
+    <span class="progress-count" id="prog-count">Питання 1 з 14</span>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+  <div id="questions-container"></div>
+  <div class="q-nav">
+    <button class="btn-back" id="btn-back" onclick="prevQ()" disabled>← Назад</button>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">Далі →</button>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="screen-results" style="display:none">
+  <div class="res-header">
+    <div class="res-badge">ваш результат готовий</div>
+    <h2 id="res-title">Твій внутрішній стан</h2>
+    <p id="res-intro">Ось що відбувається всередині прямо зараз.</p>
+  </div>
+
+  <div class="general-conclusion" id="general-conclusion" style="display:none">
+    <div class="conclusion-tag">Загальний висновок</div>
+    <div class="conclusion-text" id="conclusion-text"></div>
+  </div>
+
+  <div class="states-list" id="states-list"></div>
+
+  <div class="motivate-block">
+    <p class="motivate-text">
+      <span>Скопіюйте результат і надішліть мені.</span>
+      <span>Я поясню, що означає цей стан<br>і як повернутися в норму.</span>
+      <span>Напишіть – не залишайтеся<br>з цим наодинці!</span>
+    </p>
+    <div class="arrow-down">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 4 L18 28 M18 28 L8 18 M18 28 L28 18" stroke="#B89AE0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="copy-under-result">
+    <button class="btn-copy" onclick="copyResult()">📋 Скопіюйте результат</button>
+    <div class="copy-success" id="copy-success">✓ Скопійовано!</div>
+  </div>
+
+  <div class="send-block">
+    <div class="send-instruction">Результат відправляйте сюди:</div>
+    <div class="cta-buttons">
+      <a href="https://t.me/MarynaMaksymova" target="_blank" class="cta-tg-btn">
+        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 14.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.942z"/></svg>
+        Telegram
+      </a>
+      <a href="https://instagram.com/talismans.stonemay" target="_blank" class="cta-ig-btn">
+        <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </a>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  // ЕМОЦІЇ
+  {
+    text: "Як ви себе відчуваєте протягом останнього місяця?",
+    options: [
+      { text: "Спокійно і збалансовано", scores: {} },
+      { text: "Буває хвилями — то добре, то важко", scores: { anxiety: 1 } },
+      { text: "Частіше тривожно або пригнічено", scores: { anxiety: 2 } },
+      { text: "Виснажена, без ресурсу", scores: { anxiety: 2, exhaustion: 1 } }
+    ]
+  },
+  {
+    text: "Наскільки вам легко відпускати образи і неприємні ситуації?",
+    options: [
+      { text: "Досить легко — не затримуюсь на минулому", scores: {} },
+      { text: "Справляюся, але буває важкувато", scores: { anxiety: 1 } },
+      { text: "Важко — часто прокручую ситуації в голові", scores: { anxiety: 2 } },
+      { text: "Дуже важко, накопичую все всередині", scores: { anxiety: 2, closure: 1 } }
+    ]
+  },
+  // ЕНЕРГІЯ
+  {
+    text: "Який у вас рівень фізичної енергії протягом тижня?",
+    options: [
+      { text: "Високий — на все вистачає", scores: {} },
+      { text: "Середній, бувають спади", scores: { fatigue: 1 } },
+      { text: "Низький, постійно не вистачає сил", scores: { fatigue: 2, exhaustion: 1 } },
+      { text: "Практично нульовий, хронічна втома", scores: { fatigue: 3, exhaustion: 2 } }
+    ]
+  },
+  {
+    text: "Як давно у вас було відчуття, що ви повні енергії та сил?",
+    options: [
+      { text: "Нещодавно — це моє звичайне відчуття", scores: {} },
+      { text: "Було кілька тижнів тому", scores: { fatigue: 1 } },
+      { text: "Вже давно не пам'ятаю такого", scores: { exhaustion: 2, fatigue: 1 } },
+      { text: "Не можу пригадати взагалі", scores: { exhaustion: 3 } }
+    ]
+  },
+  // ЗДОРОВ'Я
+  {
+    text: "Як ви оцінюєте свій фізичний стан і самопочуття зараз?",
+    options: [
+      { text: "Добре, тіло не турбує", scores: {} },
+      { text: "Є дрібні нездужання але загалом нормально", scores: { health: 1 } },
+      { text: "Часті болі, слабкість або напруга в тілі", scores: { health: 2, fatigue: 1 } },
+      { text: "Тіло сигналізує постійно — болі, безсоння, занепад сил", scores: { health: 3, fatigue: 1, exhaustion: 1 } }
+    ]
+  },
+  {
+    text: "Як ви спите?",
+    options: [
+      { text: "Добре, прокидаюся відпочившою", scores: {} },
+      { text: "Є легкі порушення сну", scores: { health: 1, anxiety: 1 } },
+      { text: "Сон поверхневий, часто прокидаюся", scores: { health: 2, anxiety: 1 } },
+      { text: "Хронічні проблеми зі сном", scores: { health: 3, anxiety: 2 } }
+    ]
+  },
+  // СТОСУНКИ
+  {
+    text: "Як ви ставитеся до близьких людей зараз?",
+    options: [
+      { text: "Відкрита, рада спілкуванню", scores: {} },
+      { text: "Обираю коли і з ким спілкуватися", scores: { closure: 1 } },
+      { text: "Хочу більше усамітнення, люди втомлюють", scores: { closure: 2 } },
+      { text: "Закрита, не хочу нікого бачити", scores: { closure: 3 } }
+    ]
+  },
+  {
+    text: "Чи легко вам просити про допомогу або підтримку?",
+    options: [
+      { text: "Так, без проблем", scores: {} },
+      { text: "Іноді важко але можу", scores: { closure: 1 } },
+      { text: "Важко, намагаюся справлятися сама", scores: { closure: 2 } },
+      { text: "Ніколи не прошу, проковтую все сама", scores: { closure: 3, exhaustion: 1 } }
+    ]
+  },
+  // ФІНАНСИ
+  {
+    text: "Як ви відчуваєте себе у фінансовому плані зараз?",
+    options: [
+      { text: "Стабільно, є достаток", scores: {} },
+      { text: "Є нестабільність але справляюся", scores: { finances: 1 } },
+      { text: "Постійна тривога через гроші", scores: { finances: 2, anxiety: 1 } },
+      { text: "Відчуваю сильний брак або страх нестачі", scores: { finances: 3, anxiety: 2 } }
+    ]
+  },
+  {
+    text: "До вас легко ідуть гроші чи відчуваєте, що фінансовий потік заблокований?",
+    options: [
+      { text: "Загалом легко, потік є", scores: {} },
+      { text: "Буває по-різному, нестабільно", scores: { finances: 1 } },
+      { text: "Важко, відчуваю що щось блокує", scores: { finances: 2, stagnation: 1 } },
+      { text: "Сильний блок, нічого не рухається", scores: { finances: 3, stagnation: 2 } }
+    ]
+  },
+  // ХАОС / ОПОРА
+  {
+    text: "Як відчувається Ваше повсякденне життя зараз?",
+    options: [
+      { text: "Структуровано і зрозуміло", scores: {} },
+      { text: "Є певний порядок але багато незапланованого", scores: { chaos: 1 } },
+      { text: "Хаотично, важко за всім встежити", scores: { chaos: 2 } },
+      { text: "Повний хаос, відчуття що все валиться", scores: { chaos: 3 } }
+    ]
+  },
+  // ЗАСТІЙ / РЕАЛІЗАЦІЯ
+  {
+    text: "Що з вашими бажаннями і планами на майбутнє?",
+    options: [
+      { text: "Є чіткі цілі і бажання рухатися", scores: {} },
+      { text: "Є ідеї але немає сил їх реалізувати", scores: { stagnation: 1, fatigue: 1 } },
+      { text: "Важко зрозуміти чого хочу", scores: { stagnation: 2 } },
+      { text: "Відчуваю порожнечу, нічого не хочеться", scores: { stagnation: 3, exhaustion: 1 } }
+    ]
+  },
+  {
+    text: "Як давно ви щось робили виключно для себе і з задоволенням?",
+    options: [
+      { text: "Нещодавно, роблю це регулярно", scores: {} },
+      { text: "Було але вже давно", scores: { stagnation: 1, fatigue: 1 } },
+      { text: "Дуже давно, все для інших або для справ", scores: { stagnation: 2, exhaustion: 1 } },
+      { text: "Не пам'ятаю щоб таке було", scores: { stagnation: 2, exhaustion: 2 } }
+    ]
+  },
+  {
+    text: "Що найточніше описує ваш стан прямо зараз?",
+    options: [
+      { text: "Загалом добре, є дрібні труднощі", scores: {} },
+      { text: "Втомлена але тримаюся", scores: { fatigue: 2, exhaustion: 1 } },
+      { text: "Тривожно і нестабільно", scores: { anxiety: 2, chaos: 1 } },
+      { text: "Спустошена і закрита", scores: { exhaustion: 2, closure: 2 } }
+    ]
+  }
+];
+
+const stateInfo = {
+  fatigue: {
+    name: "Постійна втома і відсутність сил",
+    descs: {
+      light:    "Легка втома — тіло просить трохи більше відпочинку ніж зазвичай. Ресурс є, але варто прислухатися до себе і додати більше відновлення.",
+      moderate: "Сили витрачаються швидше ніж відновлюються. Відпочинок не дає повного відновлення — тіло і психіка потребують підтримки.",
+      high:     "Глибока втома яка накопичувалась довго. Енергії не вистачає на звичні справи — це сигнал що ресурс на межі і потрібна серйозна підтримка."
+    }
+  },
+  exhaustion: {
+    name: "Виснаження",
+    descs: {
+      light:    "Є відчуття спустошеності після навантажень — але з правильною підтримкою відновлення йде досить швидко.",
+      moderate: "Тривале напруження без достатнього відновлення. Нема що давати ні собі ні іншим — тіло просить зупинитися і наповнитися.",
+      high:     "Глибоке спустошення на всіх рівнях. Навіть маленькі речі забирають останні сили — потрібна серйозна пауза і відновлення."
+    }
+  },
+  anxiety: {
+    name: "Тривога і нестабільність",
+    descs: {
+      light:    "Є легкий фоновий неспокій — думки іноді крутяться але загалом ви справляєтесь. Трохи більше заземленості і все стане на місце.",
+      moderate: "Внутрішній неспокій який важко вимкнути. Думки крутяться, тіло напружене — потрібна заземленість і відчуття безпеки.",
+      high:     "Тривога захоплює велику частину уваги і сил. Відчуття що все нестабільно і немає опори — нервова система потребує серйозної підтримки."
+    }
+  },
+  closure: {
+    name: "Закритість",
+    descs: {
+      light:    "Є невелике бажання побути з собою і зменшити контакти — це нормальна потреба у відновленні після навантажень.",
+      moderate: "Бажання закритися від світу — це захисна реакція. Щось всередині потребує безпеки і простору перш ніж знову відкритися людям.",
+      high:     "Глибока закритість — важко довіряти і підпускати когось близько. Потрібен безпечний простір і час щоб поступово повернутися до себе."
+    }
+  },
+  chaos: {
+    name: "Хаос і пошук опори",
+    descs: {
+      light:    "Є відчуття що щось в житті трохи нестабільно — але ти справляєшся і шукаєш свою точку опори.",
+      moderate: "Відчуття що все навколо нестабільно і немає точки на яку можна спертися. Важко орієнтуватися і приймати рішення.",
+      high:     "Сильний внутрішній хаос — важко зрозуміти що відбувається і куди рухатися. Потрібне заземлення і повернення до себе."
+    }
+  },
+  stagnation: {
+    name: "Застій",
+    descs: {
+      light:    "Є легке відчуття що рух сповільнився — але це тимчасово. Потрібен невеликий поштовх і нова енергія.",
+      moderate: "Відчуття що стоїш на місці і немає руху вперед. Бажання є але щось блокує — сили, ясність або розуміння куди йти.",
+      high:     "Глибокий застій — відчуття що все заморожено і немає виходу. Потрібна нова точка опори і енергія щоб зрушити з місця."
+    }
+  },
+  health: {
+    name: "Фізичний стан і здоров'я",
+    descs: {
+      light:    "Тіло дає легкі сигнали — трохи порушено сон або є незначна напруга. Варто приділити собі більше уваги.",
+      moderate: "Тіло несе сигнали які не варто ігнорувати. Порушення сну, напруга — це відображення внутрішнього стану який потребує підтримки.",
+      high:     "Тіло сигналізує досить яскраво — фізичний стан і внутрішній стан пов'язані тісніше ніж здається. Потрібна серйозна підтримка."
+    }
+  },
+  finances: {
+    name: "Фінансова тривога",
+    descs: {
+      light:    "Є легке занепокоєння щодо фінансів — іноді з'являються думки про нестачу, але загалом ви справляєтесь.",
+      moderate: "Фінансова тривога забирає енергію і увагу. За нею часто стоїть потреба у відчутті безпеки і стабільності.",
+      high:     "Страх нестачі або відчуття блоку в потоці грошей — це не лише про гроші. Це про глибшу потребу у безпеці і довірі до себе та світу."
+    }
+  }
+};
+
+const conclusions = {
+  fatigue: {
+    light:    "Є легка втома — тіло просить уваги. Невеликі зміни у режимі відновлення допоможуть повернути бадьорість.",
+    moderate: "Твоя енергія потребує підтримки. Ресурс витрачається швидше ніж наповнюється — варто зупинитися і подбати про себе.",
+    high:     "Твоя енергія виснажена і тіло просить серйозного відновлення. Це не лінь — це сигнал що потрібна глибока підтримка."
+  },
+  exhaustion: {
+    light:    "Є відчуття спустошеності — але ти ще маєш ресурс. Правильна підтримка допоможе швидко відновитися.",
+    moderate: "Ти несеш забагато і вже давно. Пора зупинитися — не щоб здатися, а щоб відновитися і рухатися далі.",
+    high:     "Глибоке виснаження на всіх рівнях. Тіло і психіка потребують серйозної паузи і підтримки."
+  },
+  anxiety: {
+    light:    "Є легкий фоновий неспокій. Трохи більше заземленості і стабільності — і тривога відступить.",
+    moderate: "Твоя нервова система перевантажена. Під тривогою ховається потреба у заземленості і відчутті що все буде добре.",
+    high:     "Тривога захоплює більшу частину уваги і сил. Нервова система потребує серйозної підтримки і стабілізації."
+  },
+  closure: {
+    light:    "Є бажання побути з собою — це нормально. Трохи простору і ти знову будеш готова відкритися світу.",
+    moderate: "Ти закрилася — і це нормальна реакція на навантаження. За закритістю є потреба у безпечному просторі і довірі.",
+    high:     "Глибока закритість — важко довіряти і відкриватися. Потрібен час і безпечна опора щоб поступово повернутися до себе."
+  },
+  chaos: {
+    light:    "Є легке відчуття нестабільності — але ти тримаєшся. Трохи більше структури і опори допоможе.",
+    moderate: "Всередині немає точки опори — і через це все здається нестабільним. Потрібне заземлення і повернення до себе.",
+    high:     "Сильний внутрішній хаос — важко орієнтуватися і приймати рішення. Потрібна стабільна точка опори і заземлення."
+  },
+  stagnation: {
+    light:    "Є легке відчуття що рух сповільнився. Невеликий поштовх і нова енергія — і ти рушиш вперед.",
+    moderate: "Є відчуття що стоїш на місці. Бажання є але щось блокує — потрібна нова енергія і чіткий напрямок.",
+    high:     "Глибокий застій — відчуття що все заморожено. Потрібна нова точка опори і енергія щоб зрушити з місця."
+  },
+  health: {
+    light:    "Тіло дає легкі сигнали — варто приділити собі більше уваги і відпочинку.",
+    moderate: "Тіло несе сигнали які не варто ігнорувати. Порушення сну, напруга — це відображення внутрішнього стану.",
+    high:     "Тіло сигналізує досить яскраво. Фізичний і внутрішній стан пов'язані — потрібна серйозна підтримка."
+  },
+  finances: {
+    light:    "Є легке занепокоєння щодо фінансів — іноді з'являються думки про нестачу, але загалом ви справляєтесь.",
+    moderate: "Фінансова тривога забирає енергію. За нею часто стоїть потреба у відчутті безпеки і стабільності.",
+    high:     "Страх нестачі або відчуття блоку в потоці грошей — це про глибшу потребу у безпеці і довірі до себе та світу."
+  }
+};
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card' + (qi === 0 ? ' active' : '');
+    card.id = 'q-' + qi;
+    card.innerHTML = `
+      <div class="q-num">Питання ${qi+1} / ${questions.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((o,oi) => `
+          <div class="opt" data-qi="${qi}" data-oi="${oi}" onclick="selectOpt(${qi},${oi})">
+            <div class="opt-circle">${['А','Б','В','Г'][oi]}</div>
+            <span>${o.text}</span>
+          </div>`).join('')}
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOpt(qi, oi) {
+  answers[qi] = oi;
+  document.querySelectorAll(`.opt[data-qi="${qi}"]`).forEach((el,i) => el.classList.toggle('sel', i===oi));
+  document.getElementById('btn-next').classList.add('on');
+}
+
+function updateProgress() {
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-count').textContent = `Питання ${current+1} з ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('btn-back').disabled = current === 0;
+  const btn = document.getElementById('btn-next');
+  btn.classList.toggle('on', answers[current] !== null);
+  btn.textContent = current === questions.length - 1 ? 'Переглянути результат →' : 'Далі →';
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current === questions.length - 1) { showResults(); return; }
+  document.getElementById('q-' + current).classList.remove('active');
+  current++;
+  document.getElementById('q-' + current).classList.add('active');
+  updateProgress();
+}
+
+function prevQ() {
+  if (current === 0) return;
+  document.getElementById('q-' + current).classList.remove('active');
+  current--;
+  document.getElementById('q-' + current).classList.add('active');
+  updateProgress();
+}
+
+function startQuiz() {
+  document.getElementById('screen-intro').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  buildQuestions();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+
+function showResults() {
+  // Calculate total score: A=0, Б=1, В=2, Г=3
+  let totalScore = 0;
+  answers.forEach((oi, qi) => {
+    if (oi === null) return;
+    totalScore += oi; // index 0,1,2,3 = А,Б,В,Г
+  });
+
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-results').style.display = 'block';
+  window.scrollTo(0,0);
+
+  // Determine level
+  let levelKey, levelLabel, levelClass, levelDesc;
+  if (totalScore <= 8) {
+    levelKey = 'balance';
+    levelLabel = "🟢 Баланс";
+    levelClass = 'low';
+    levelDesc = `ваш внутрішній стан зараз відносно стабільний. Є ресурс і сили рухатися вперед. Можливо іноді з'являється втома або тривога — але загалом ви справляєтесь. Сон не турбує, стосунки дають енергію, є відчуття що тримаєте своє життя в руках. Тіло не подає тривожних сигналів.`;
+  } else if (totalScore <= 17) {
+    levelKey = 'light';
+    levelLabel = "🟡 Легкий рівень";
+    levelClass = 'low';
+    levelDesc = `ви справляєтесь — але щось всередині вже сигналізує. З'являється фонова втома яка не проходить після відпочинку. Вранці іноді важкувато розпочинати день. Дрібниці починають забирати більше сил ніж зазвичай. Хочеться більше тиші і простору для себе. Справи йдуть але без колишньої легкості і радості. Тіло може відгукуватися напругою в плечах, головними болями або поверхневим сном. Це ранній сигнал що варто приділити собі більше уваги.`;
+  } else if (totalScore <= 26) {
+    levelKey = 'moderate';
+    levelLabel = "🟠 Помірний рівень";
+    levelClass = 'mid';
+    levelDesc = `Втома стала постійним фоном. Вранці немає відчуття що відпочила — тіло важке, мотивація низька. Стає важче відкриватися навіть близьким — хочеться усамітнення і тиші. Фінансові питання або хаос у справах додають тривогу. Є відчуття що ви крутитесь але не рухаєтесь. Здоров'я починає відгукуватися — порушення сну, напруга в тілі, зниження імунітету. Всередині є розуміння що щось треба змінити — але немає ясності як і з чого почати.`;
+  } else if (totalScore <= 34) {
+    levelKey = 'high';
+    levelLabel = "🔴 Яскраво виражений";
+    levelClass = 'high';
+    levelDesc = `Ресурс серйозно виснажений. Звичні справи даються з великим зусиллям. Емоційно — часта тривога, пригніченість або повна байдужість. Важко підпускати до себе навіть близьких людей. Тіло постійно сигналізує — болі, безсоння, хронічна слабкість. Фінансова тривога або відчуття застою підсилюють загальне відчуття що все завмерло. Є відчуття що тягнете все самі і більше так не можете.`;
+  } else {
+    levelKey = 'critical';
+    levelLabel = "🚨 Критичний рівень";
+    levelClass = 'high';
+    levelDesc = `Тіло і психіка вичерпані до дна. Вранці немає сил навіть на прості речі. Емоції або повністю заблоковані або виходять неконтрольованими сплесками. Близькі стосунки страждають — наростає ізоляція і відчуття що ніхто не розуміє. Такий рівень виснаження вже безпосередньо впливає на фізичне здоров'я — імунітет слабшає, хронічна напруга в тілі не відпускає, сон не відновлює. Фінанси і справи здаються дуже складними і важко знайти вихід. Відчуття що застрягли і немає виходу. Цей стан потребує серйозної уваги — ви заслуговуєте на підтримку і турботу про себе.`;
+  }
+
+  // Show title
+  document.getElementById('res-title').textContent = 'ваш внутрішній стан зараз';
+  document.getElementById('res-intro').textContent = `ваш результат: ${totalScore} балів із 42`;
+
+  // Show result card
+  const list = document.getElementById('states-list');
+  list.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = `state-card ${levelClass}`;
+  card.innerHTML = `
+    <div class="state-top"><div class="state-name">${levelLabel}</div><div class="state-intensity">${totalScore} / 42 балів</div></div>
+    <div class="state-bar-bg"><div class="state-bar-fill" style="width:0%"></div></div>
+`;
+  list.appendChild(card);
+  setTimeout(() => {
+    card.classList.add('visible');
+    setTimeout(() => {
+      card.querySelector('.state-bar-fill').style.width = Math.round((totalScore/42)*100) + '%';
+    }, 200);
+  }, 100);
+
+  // Show conclusion
+
+  document.getElementById('general-conclusion').style.display = 'none';
+}
+
+function copyResult() {
+  const card = document.querySelector('.state-card.visible');
+  if (!card) return;
+
+  const name = card.querySelector('.state-name').textContent;
+  const score = card.querySelector('.state-intensity').textContent;
+  let text = `Мій результат діагностики:\n\n${name}\n${score}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copy-success').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('copy-success').style.display = 'none';
+    }, 4000);
+  }).catch(() => {
+    // Fallback for older browsers
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    document.getElementById('copy-success').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('copy-success').style.display = 'none';
+    }, 4000);
+  });
+}
+</script>
+</body>
+</html>
